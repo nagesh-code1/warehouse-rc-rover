@@ -48,7 +48,7 @@ less often than simulator-guided ones. The friction grasp lets a slightly off-ce
 sudo apt install ros-jazzy-camera-ros python3-opencv
 # Pi Camera 3 -> the topics the detector expects (robot namespace robot1)
 ros2 run camera_ros camera_node --ros-args -r __ns:=/robot1 -r ~/image_raw:=camera/image_raw \
-    -r ~/camera_info:=camera/camera_info -p width:=640 -p height:=480 -p format:=RGB888
+    -r ~/camera_info:=camera/camera_info -p width:=1280 -p height:=720 -p format:=RGB888
 ros2 run warehouse_manipulation tag_detector --ros-args -r __ns:=/robot1
 ros2 topic echo /robot1/tag_detections
 ```
