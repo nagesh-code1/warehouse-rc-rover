@@ -45,3 +45,19 @@ def item_centre_from_tag(tag_base: Vec) -> Vec:
     """The label sits on the item side that faces the robot (the shelf faces the robot square on at a pick pose),
     so the item axis is TAG_TO_ITEM_CENTRE further along the robot's x axis."""
     return (tag_base[0] + TAG_TO_ITEM_CENTRE, tag_base[1], tag_base[2])
+
+
+MIN_SAMPLES = 8                      # detections needed before the arm trusts the camera
+SAMPLE_WINDOW = 2.0                  # s; only detections this recent count
+MAX_SPREAD = 0.02                    # m; samples further apart than this mean the view is unstable
+
+
+def fuse(samples, now: float, window: float = SAMPLE_WINDOW):
+    """Median of the recent (t, (x, y, z)) samples, or None when there are too few or they disagree."""
+    recent = [p for t, p in samples if now - t <= window]
+    if len(recent) < MIN_SAMPLES:
+        return None
+    med = tuple(sorted(c)[len(c) // 2] for c in zip(*recent))
+    if max(math.dist(p, med) for p in recent) > MAX_SPREAD * 3:
+        return None
+    return med

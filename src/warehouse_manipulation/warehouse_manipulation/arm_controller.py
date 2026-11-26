@@ -17,9 +17,11 @@ Gazebo: two friction fingers close on the 6 cm item, nothing is attached or tele
 analytic (warehouse_common.kinematics).
 
 The node publishes ``manipulating`` (Bool) while the arm is working; the cmd_vel gate uses it to keep the
-mobile base locked.  Fine alignment at the SHELF uses the simulator's ground-truth poses of the robot and the
-target item (equivalent to a perfect object-pose estimate from the camera); the basket side uses only the robot's
-own geometry and its load sensor. Navigation uses AMCL.
+mobile base locked.  The item to pick is located by the robot's Raspberry Pi Camera 3: AprilTag detections
+(tag_detector -> tag_detections, base_link) are fused over ~1 s while the arm is stowed, and the arm grasps there; no
+stable detection = ITEM_NOT_SEEN. (Parameter use_vision:=false falls back to the simulator's item pose.) The simulator
+pose is still read to LOG the camera error and for the referee checks; the basket side uses only the robot's own
+geometry and its load sensor. Navigation uses AMCL.
 """
 import math
 import threading
@@ -38,6 +40,7 @@ from std_msgs.msg import Bool, Float64, String
 
 from warehouse_common import kinematics as K
 from warehouse_common import layout as L
+from warehouse_common import vision as V
 from warehouse_robot_interfaces.action import PickPlace
 from warehouse_robot_interfaces.msg import EntityPoses, WarehouseEvent
 
@@ -83,8 +86,11 @@ class ArmController(Node):
         self.robot = self.get_namespace().strip("/") or "robot1"
         self.declare_parameter("max_attempts", 3)
         self.declare_parameter("speed_scale", 1.0)       # >1 = slower
+        self.declare_parameter("use_vision", True)       # pick from the Pi camera's AprilTag detections
         self.max_attempts = int(self.get_parameter("max_attempts").value)
         self.speed = float(self.get_parameter("speed_scale").value)
+        self.use_vision = bool(self.get_parameter("use_vision").value)
+        self.tag_samples: Dict[str, List[Tuple[float, Tuple[float, float, float]]]] = {}
         self.cb = ReentrantCallbackGroup()
         self.lock = threading.RLock()
 
@@ -116,6 +122,7 @@ class ArmController(Node):
         self.create_subscription(Bool, "/warehouse/estop", self.on_estop, LATCHED, callback_group=self.cb)
         self.create_subscription(String, "/warehouse/reset", self.on_reset, 10, callback_group=self.cb)
         self.create_subscription(Contacts, "basket_contact", self.on_basket, 10, callback_group=self.cb)
+        self.create_subscription(EntityPoses, "tag_detections", self.on_tags, 10, callback_group=self.cb)
 
         self.server = ActionServer(self, PickPlace, "pick_place", execute_callback=self.execute,
                                    goal_callback=self.on_goal, cancel_callback=lambda g: CancelResponse.ACCEPT,
@@ -253,6 +260,26 @@ class ArmController(Node):
             qs.append(q)
         for q in qs:
             self.move_joints(q, duration / n)
+
+    # ------------------------------------------------------------------ Pi camera AprilTag detections
+    def on_tags(self, msg: EntityPoses) -> None:
+        t = self.now()
+        with self.lock:
+            for name, p in zip(msg.names, msg.poses):
+                lst = self.tag_samples.setdefault(name, [])
+                lst.append((t, (p.position.x, p.position.y, p.position.z)))
+                del lst[:-30]
+
+    def look_for_item(self, item_id: str, timeout: float = 6.0) -> Optional[Tuple[float, float, float]]:
+        """Wait (arm stowed, so it does not block the camera) for a stable camera estimate of the item (base_link)."""
+        end = self.now() + timeout
+        while True:
+            with self.lock:
+                samples = list(self.tag_samples.get(item_id, []))
+            est = V.fuse(samples, self.now())
+            if est is not None or self.now() >= end:
+                return est
+            self.sleep_sim(0.2)
 
     # ------------------------------------------------------------------ basket (rear cargo basket + load sensor)
     def on_basket(self, msg: Contacts) -> None:
@@ -516,11 +543,25 @@ class ArmController(Node):
             if rp is None:
                 return False, "no robot ground-truth pose"
             iw = self.item_world(item_id)
-            home = L.ITEMS[item_id]
-            if abs(iw[2] - home.z) > 0.05 or math.hypot(iw[0] - home.x, iw[1] - home.y) > 0.20:
-                return False, (f"ITEM_DISPLACED: {item_id} is at ({iw[0]:.2f},{iw[1]:.2f},{iw[2]:.2f}), "
-                               "not on its shelf slot")
-            tgt = self.world_to_base(iw, rp)
+            truth = self.world_to_base(iw, rp)                 # simulator answer: used only to log the camera error
+            if self.use_vision:
+                if attempt > 1:
+                    self.move_joints(K.STOW, 2.5)               # get the arm out of the camera's view
+                    self.sleep_sim(0.5)
+                seen = self.look_for_item(item_id)
+                if seen is None:
+                    self.event("pickup_failure", "warn", f"{item_id} not seen by the Pi camera", item_id)
+                    return False, f"ITEM_NOT_SEEN: no stable AprilTag detection of {item_id}"
+                err = math.dist(seen, truth)
+                self.feedback_log(f"Pi camera: {item_id} at ({seen[0]:.3f},{seen[1]:.3f},{seen[2]:.3f}), "
+                                  f"{err * 100:.1f} cm from the simulator's pose")
+                tgt = seen
+            else:
+                home = L.ITEMS[item_id]
+                if abs(iw[2] - home.z) > 0.05 or math.hypot(iw[0] - home.x, iw[1] - home.y) > 0.20:
+                    return False, (f"ITEM_DISPLACED: {item_id} is at ({iw[0]:.2f},{iw[1]:.2f},{iw[2]:.2f}), "
+                                   "not on its shelf slot")
+                tgt = truth
             self.feedback(gh, f"attempt {attempt}: target in base frame ({tgt[0]:.2f},{tgt[1]:.2f},{tgt[2]:.2f})", 0.05)
             if abs(tgt[0] - NOMINAL_REACH) > REACH_TOLERANCE or abs(tgt[1]) > LATERAL_TOLERANCE:
                 return False, (f"MISALIGNED: item at ({tgt[0]:.3f},{tgt[1]:.3f}) in the base frame, "

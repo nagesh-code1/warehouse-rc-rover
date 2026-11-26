@@ -41,3 +41,22 @@ def test_shelf_item_at_the_pick_pose_is_inside_the_camera_view():
 def test_item_centre_is_behind_the_label_along_the_line_of_sight():
     c = V.item_centre_from_tag((0.478, 0.0, 0.44))
     assert c[0] == pytest.approx(0.478 + V.TAG_TO_ITEM_CENTRE) and c[1] == pytest.approx(0.0)
+
+
+def test_fuse_needs_enough_recent_samples():
+    s = [(10.0 + 0.1 * i, (0.5, 0.0, 0.44)) for i in range(V.MIN_SAMPLES - 1)]
+    now = s[-1][0]
+    assert V.fuse(s, now=now) is None                                    # one too few
+    s.append((now, (0.51, 0.01, 0.44)))
+    assert V.fuse(s, now=now) == pytest.approx((0.5, 0.0, 0.44))        # median
+    assert V.fuse(s, now=now + 10.0) is None                             # all stale
+
+
+def test_fuse_rejects_samples_that_disagree():
+    s = [(1.0 + 0.1 * i, (0.5, 0.0, 0.44)) for i in range(V.MIN_SAMPLES)] + [(1.9, (0.7, 0.2, 0.44))]
+    assert V.fuse(s, now=1.9) is None
+
+
+def test_fuse_ignores_one_outlier_among_many_good_samples():
+    good = [(1.0 + 0.1 * i, (0.5, 0.0, 0.44)) for i in range(V.MIN_SAMPLES)]
+    assert V.fuse(good + [(1.9, (0.53, 0.0, 0.44))], now=1.9) == pytest.approx((0.5, 0.0, 0.44))

@@ -100,9 +100,10 @@ obstacle hold and the skid-steer fine alignment. Unit tests: 274 passed.
 * 5-minute two-order take with the detector running (video `RC_rover_5min_vision.mp4`): both picks PASS. Both items
   reached the packing tables but **tipped onto their side** at release in this run; in the earlier takes most places
   ended upright.
-* **The arm still uses the simulator's item position**; the detections are published (`/robotN/tag_detections`) but
-  not yet used for grasping. See docs/PI_CAMERA.md.
-* Unit tests: 279 passed (5 new in `test_vision.py`).
+* **The arm now picks from the camera** (wired in after the video): 4/4 vision-guided shelf grasps, camera error
+  0.5–0.9 cm at 1280x720; item upright in the basket 2/4 (simulator-guided comparison 2/2). Details in
+  docs/PI_CAMERA.md. The video above was recorded before this change, when the arm still used the simulator pose.
+* Unit tests: 282 passed (8 in `test_vision.py`).
 
 ## 1. Status at a glance
 

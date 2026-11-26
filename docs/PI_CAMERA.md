@@ -13,7 +13,7 @@ camera/image_raw + camera/camera_info  ->  tag_detector  ->  tag_detections (Ent
 |---|---|
 | Tag images (tag36h11 ids 1-12) | `scripts/make_apriltags.py` -> `src/warehouse_simulation/textures/` |
 | Labels on the items in Gazebo | `world_builder._tag_label` (faces the aisle the robot picks from) |
-| Pi Camera 3 in the robot model | `mobile_manipulator.urdf.xacro` (`camera_post_link`, `camera_link`; 66° HFOV, 640x480, 10 Hz) |
+| Pi Camera 3 in the robot model | `mobile_manipulator.urdf.xacro` (`camera_post_link`, `camera_link`; 66° HFOV, 1280x720, 10 Hz) |
 | Camera -> robot geometry | `warehouse_common/vision.py` (tests: `test_vision.py`) |
 | Detector node | `warehouse_manipulation/tag_detector.py` (OpenCV aruco, `DICT_APRILTAG_36h11`) |
 
@@ -23,9 +23,24 @@ The robot stood at the pick pose of item_04 and the detector ran for about 11 s:
 tag. The estimated item centre was (0.498, 0.012, 0.440) m against the true (0.510, 0.000, 0.442) m, an error of about
 1–2 cm. The gripper tolerates ±4 cm in reach and ±7 cm sideways.
 
-**Current limit:** the arm still takes the item position from the simulator, not from the detector. Wiring
-`tag_detections` into `arm_controller.do_pick` is the next step: use the detection when it is fresh, and fail with
-"item not seen" otherwise.
+## The arm picks from the camera
+
+`arm_controller.do_pick` keeps the arm stowed (so it does not block the camera), collects at least 8 detections of
+the wanted item from the last 2 s, takes the median (`vision.fuse`, which rejects unstable views) and grasps there. If
+no stable detection arrives within 6 s, the pick fails with `ITEM_NOT_SEEN`. The simulator pose is read only to LOG
+the camera error. Set the parameter `use_vision:=false` to fall back to the simulator's item pose.
+
+Gazebo, 4 vision-guided picks (items 01, 04, 05, 08; boxes and cylinders, both shelf sides):
+
+| Camera mode | Camera error | Shelf grasp | Item upright in the basket |
+|---|---|---|---|
+| 640x480, 3 samples | 0.7–2.0 cm | 4/4 | 1/4 (1 fell out) |
+| **1280x720, 8+ samples** | **0.5–0.9 cm** | **4/4** | **2/4** (2 lying down, none lost) |
+| simulator pose (comparison, items 05 + 08) | – | 2/2 | 2/2 |
+
+So the camera finds the items accurately and every grasp worked, but vision-guided picks end upright in the basket
+less often than simulator-guided ones. The friction grasp lets a slightly off-centre item tilt between the fingers
+(see TEST_REPORT, open problems). Next steps: a wrist camera for a final close-up correction, and finger pads.
 
 ## On the real robot (Raspberry Pi 5, Ubuntu 24.04, ROS 2 Jazzy)
 
