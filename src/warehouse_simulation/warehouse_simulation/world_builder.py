@@ -179,8 +179,27 @@ def _item(it: L.Item) -> str:
           <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
         <collision name="col">{geom}
           <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface></collision>
-        <visual name="vis">{geom}{_mat(it.rgba)}</visual>
+        <visual name="vis">{geom}{_mat(it.rgba)}</visual>{_tag_label(it)}
       </link></model>"""
+
+
+TAG_LABEL = 0.05          # m, white label with the AprilTag (black square 0.04 m, see warehouse_common.vision)
+
+
+def _tag_label(it: L.Item) -> str:
+    """AprilTag tag36h11 label (id = item number) on the item side that faces the aisle the robot picks from.
+    Texture: src/warehouse_simulation/textures (scripts/make_apriltags.py), path relative to worlds/warehouse.sdf."""
+    tag_id = int(it.item_id.split("_")[1])
+    yaw = L.SHELVES[it.shelf_id].pick_yaw + math.pi          # label normal points back at the robot
+    off = L.ITEM_W / 2 + 0.002
+    lx, ly = off * math.cos(yaw), off * math.sin(yaw)
+    return f"""
+        <visual name="apriltag"><pose>{lx:.4f} {ly:.4f} 0 0 0 {yaw:.4f}</pose>
+          <geometry><plane><normal>1 0 0</normal><size>{TAG_LABEL} {TAG_LABEL}</size></plane></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient><pbr><metal>
+            <albedo_map>../textures/tag36h11_{tag_id:02d}.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness>
+          </metal></pbr></material>
+        </visual>"""
 
 
 def _actor_plugins(name: str) -> str:

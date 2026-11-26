@@ -144,6 +144,12 @@
         <collision name="col"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry>
           <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface></collision>
         <visual name="vis"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry><material><ambient>0.850 0.150 0.150 1.000</ambient><diffuse>0.850 0.150 0.150 1.000</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+        <visual name="apriltag"><pose>-0.0320 0.0000 0 0 0 3.1416</pose>
+          <geometry><plane><normal>1 0 0</normal><size>0.05 0.05</size></plane></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient><pbr><metal>
+            <albedo_map>../textures/tag36h11_01.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness>
+          </metal></pbr></material>
+        </visual>
       </link></model>
     <model name="item_02"><pose>-2.8900 1.8000 0.4420 0 0 0</pose>
       <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
@@ -158,6 +164,12 @@
         <collision name="col"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry>
           <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface></collision>
         <visual name="vis"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry><material><ambient>0.150 0.350 0.900 1.000</ambient><diffuse>0.150 0.350 0.900 1.000</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+        <visual name="apriltag"><pose>-0.0320 0.0000 0 0 0 3.1416</pose>
+          <geometry><plane><normal>1 0 0</normal><size>0.05 0.05</size></plane></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient><pbr><metal>
+            <albedo_map>../textures/tag36h11_02.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness>
+          </metal></pbr></material>
+        </visual>
       </link></model>
     <model name="item_03"><pose>-2.1100 -1.8000 0.4420 0 0 0</pose>
       <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
@@ -172,6 +184,12 @@
         <collision name="col"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry>
           <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface></collision>
         <visual name="vis"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry><material><ambient>0.950 0.800 0.100 1.000</ambient><diffuse>0.950 0.800 0.100 1.000</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+        <visual name="apriltag"><pose>0.0320 -0.0000 0 0 0 6.2832</pose>
+          <geometry><plane><normal>1 0 0</normal><size>0.05 0.05</size></plane></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient><pbr><metal>
+            <albedo_map>../textures/tag36h11_03.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness>
+          </metal></pbr></material>
+        </visual>
       </link></model>
     <model name="item_04"><pose>-2.1100 1.8000 0.4420 0 0 0</pose>
       <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
@@ -186,6 +204,12 @@
         <collision name="col"><geometry><cylinder><radius>0.0300</radius><length>0.0800</length></cylinder></geometry>
           <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface></collision>
         <visual name="vis"><geometry><cylinder><radius>0.0300</radius><length>0.0800</length></cylinder></geometry><material><ambient>0.150 0.700 0.300 1.000</ambient><diffuse>0.150 0.700 0.300 1.000</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+        <visual name="apriltag"><pose>0.0320 -0.0000 0 0 0 6.2832</pose>
+          <geometry><plane><normal>1 0 0</normal><size>0.05 0.05</size></plane></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient><pbr><metal>
+            <albedo_map>../textures/tag36h11_04.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness>
+          </metal></pbr></material>
+        </visual>
       </link></model>
     <model name="item_05"><pose>-0.3900 -1.8000 0.4420 0 0 0</pose>
       <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
@@ -200,6 +224,12 @@
         <collision name="col"><geometry><cylinder><radius>0.0300</radius><length>0.0800</length></cylinder></geometry>
           <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface></collision>
         <visual name="vis"><geometry><cylinder><radius>0.0300</radius><length>0.0800</length></cylinder></geometry><material><ambient>0.950 0.500 0.100 1.000</ambient><diffuse>0.950 0.500 0.100 1.000</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+        <visual name="apriltag"><pose>-0.0320 0.0000 0 0 0 3.1416</pose>
+          <geometry><plane><normal>1 0 0</normal><size>0.05 0.05</size></plane></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient><pbr><metal>
+            <albedo_map>../textures/tag36h11_05.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness>
+          </metal></pbr></material>
+        </visual>
       </link></model>
     <model name="item_06"><pose>-0.3900 1.8000 0.4420 0 0 0</pose>
       <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
@@ -214,6 +244,12 @@
         <collision name="col"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry>
           <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface></collision>
         <visual name="vis"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry><material><ambient>0.550 0.250 0.750 1.000</ambient><diffuse>0.550 0.250 0.750 1.000</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+        <visual name="apriltag"><pose>-0.0320 0.0000 0 0 0 3.1416</pose>
+          <geometry><plane><normal>1 0 0</normal><size>0.05 0.05</size></plane></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient><pbr><metal>
+            <albedo_map>../textures/tag36h11_06.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness>
+          </metal></pbr></material>
+        </visual>
       </link></model>
     <model name="item_07"><pose>0.3900 -1.8000 0.4420 0 0 0</pose>
       <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
@@ -228,6 +264,12 @@
         <collision name="col"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry>
           <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface></collision>
         <visual name="vis"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry><material><ambient>0.850 0.150 0.150 1.000</ambient><diffuse>0.850 0.150 0.150 1.000</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+        <visual name="apriltag"><pose>0.0320 -0.0000 0 0 0 6.2832</pose>
+          <geometry><plane><normal>1 0 0</normal><size>0.05 0.05</size></plane></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient><pbr><metal>
+            <albedo_map>../textures/tag36h11_07.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness>
+          </metal></pbr></material>
+        </visual>
       </link></model>
     <model name="item_08"><pose>0.3900 1.8000 0.4420 0 0 0</pose>
       <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
@@ -242,6 +284,12 @@
         <collision name="col"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry>
           <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface></collision>
         <visual name="vis"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry><material><ambient>0.150 0.350 0.900 1.000</ambient><diffuse>0.150 0.350 0.900 1.000</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+        <visual name="apriltag"><pose>0.0320 -0.0000 0 0 0 6.2832</pose>
+          <geometry><plane><normal>1 0 0</normal><size>0.05 0.05</size></plane></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient><pbr><metal>
+            <albedo_map>../textures/tag36h11_08.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness>
+          </metal></pbr></material>
+        </visual>
       </link></model>
     <model name="item_09"><pose>2.1100 -1.8000 0.4420 0 0 0</pose>
       <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
@@ -256,6 +304,12 @@
         <collision name="col"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry>
           <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface></collision>
         <visual name="vis"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry><material><ambient>0.950 0.800 0.100 1.000</ambient><diffuse>0.950 0.800 0.100 1.000</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+        <visual name="apriltag"><pose>-0.0320 0.0000 0 0 0 3.1416</pose>
+          <geometry><plane><normal>1 0 0</normal><size>0.05 0.05</size></plane></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient><pbr><metal>
+            <albedo_map>../textures/tag36h11_09.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness>
+          </metal></pbr></material>
+        </visual>
       </link></model>
     <model name="item_10"><pose>2.1100 1.8000 0.4420 0 0 0</pose>
       <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
@@ -270,6 +324,12 @@
         <collision name="col"><geometry><cylinder><radius>0.0300</radius><length>0.0800</length></cylinder></geometry>
           <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface></collision>
         <visual name="vis"><geometry><cylinder><radius>0.0300</radius><length>0.0800</length></cylinder></geometry><material><ambient>0.150 0.700 0.300 1.000</ambient><diffuse>0.150 0.700 0.300 1.000</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+        <visual name="apriltag"><pose>-0.0320 0.0000 0 0 0 3.1416</pose>
+          <geometry><plane><normal>1 0 0</normal><size>0.05 0.05</size></plane></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient><pbr><metal>
+            <albedo_map>../textures/tag36h11_10.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness>
+          </metal></pbr></material>
+        </visual>
       </link></model>
     <model name="item_11"><pose>2.8900 -1.8000 0.4420 0 0 0</pose>
       <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
@@ -284,6 +344,12 @@
         <collision name="col"><geometry><cylinder><radius>0.0300</radius><length>0.0800</length></cylinder></geometry>
           <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface></collision>
         <visual name="vis"><geometry><cylinder><radius>0.0300</radius><length>0.0800</length></cylinder></geometry><material><ambient>0.950 0.500 0.100 1.000</ambient><diffuse>0.950 0.500 0.100 1.000</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+        <visual name="apriltag"><pose>0.0320 -0.0000 0 0 0 6.2832</pose>
+          <geometry><plane><normal>1 0 0</normal><size>0.05 0.05</size></plane></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient><pbr><metal>
+            <albedo_map>../textures/tag36h11_11.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness>
+          </metal></pbr></material>
+        </visual>
       </link></model>
     <model name="item_12"><pose>2.8900 1.8000 0.4420 0 0 0</pose>
       <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
@@ -298,6 +364,12 @@
         <collision name="col"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry>
           <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface></collision>
         <visual name="vis"><geometry><box><size>0.0600 0.0600 0.0800</size></box></geometry><material><ambient>0.550 0.250 0.750 1.000</ambient><diffuse>0.550 0.250 0.750 1.000</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+        <visual name="apriltag"><pose>0.0320 -0.0000 0 0 0 6.2832</pose>
+          <geometry><plane><normal>1 0 0</normal><size>0.05 0.05</size></plane></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient><pbr><metal>
+            <albedo_map>../textures/tag36h11_12.png</albedo_map><metalness>0</metalness><roughness>0.9</roughness>
+          </metal></pbr></material>
+        </visual>
       </link></model>
     <model name="worker_1"><pose>-0.6000 -3.9500 0.02 0 0 0.0000</pose>
       <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">

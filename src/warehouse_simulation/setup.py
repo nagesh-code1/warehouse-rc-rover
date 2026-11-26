@@ -13,6 +13,7 @@ setup(
             ('share/warehouse_simulation', ['package.xml']),
             ('share/warehouse_simulation/launch', [f for f in glob('launch/*') if os.path.isfile(f)]),
             ('share/warehouse_simulation/worlds', [f for f in glob('worlds/*') if os.path.isfile(f)]),
+            ('share/warehouse_simulation/textures', glob('textures/*.png')),
             ('share/warehouse_simulation/config', [f for f in glob('config/*') if os.path.isfile(f)]),
     ],
     install_requires=['setuptools'],

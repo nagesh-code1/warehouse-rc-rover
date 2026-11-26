@@ -93,6 +93,17 @@ behaviour**. In the live run they let the forklift brush past robots, and it tip
 never caused a collision, but it keeps the original corridor livelock. Kept: the RC rover, basket, arm, the agent's
 obstacle hold and the skid-steer fine alignment. Unit tests: 274 passed.
 
+## Pi Camera 3 + AprilTag detection (2026-11-26, Gazebo, one robot)
+
+* Static test at the item_04 pick pose: the tag was detected in 110 of 111 frames. Estimated item centre
+  (0.498, 0.012, 0.440) m against the true (0.510, 0.000, 0.442) m.
+* 5-minute two-order take with the detector running (video `RC_rover_5min_vision.mp4`): both picks PASS. Both items
+  reached the packing tables but **tipped onto their side** at release in this run; in the earlier takes most places
+  ended upright.
+* **The arm still uses the simulator's item position**; the detections are published (`/robotN/tag_detections`) but
+  not yet used for grasping. See docs/PI_CAMERA.md.
+* Unit tests: 279 passed (5 new in `test_vision.py`).
+
 ## 1. Status at a glance
 
 | Question | Answer |

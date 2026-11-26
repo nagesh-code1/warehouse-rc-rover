@@ -19,6 +19,7 @@ coordinate them. A live web **dashboard** shows everything that happens, from re
 | Guide | Content |
 |---|---|
 | [docs/RC_ROVER.md](docs/RC_ROVER.md) | RC rover hardware, skid-steer calibration, basket pick/place sequence |
+| [docs/PI_CAMERA.md](docs/PI_CAMERA.md) | Raspberry Pi Camera 3 + AprilTag item detection (simulation + real Pi setup) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Nodes, traffic model, deadlock argument |
 | [docs/DOMAIN_2_MAPPING.md](docs/DOMAIN_2_MAPPING.md) | Official rules mapped to code, with status |
 | [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) | Running and presenting the demo |

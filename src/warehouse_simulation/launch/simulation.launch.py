@@ -92,7 +92,9 @@ def generate_launch_description():
         DeclareLaunchArgument("actor_seed", default_value="7"),
         DeclareLaunchArgument("actor_randomness", default_value="1.0"),
         DeclareLaunchArgument("actor_demo", default_value="false"),
-        SetEnvironmentVariable("GZ_SIM_RESOURCE_PATH",
-                               os.environ.get("GZ_SIM_RESOURCE_PATH", "")),
+        # the share dir is on the resource path so the item labels find textures/tag36h11_NN.png
+        SetEnvironmentVariable("GZ_SIM_RESOURCE_PATH", os.pathsep.join(
+            p for p in (os.environ.get("GZ_SIM_RESOURCE_PATH", ""),
+                        get_package_share_directory("warehouse_simulation")) if p)),
         OpaqueFunction(function=_setup),
     ])

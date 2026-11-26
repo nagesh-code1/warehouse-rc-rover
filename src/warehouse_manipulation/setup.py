@@ -20,7 +20,8 @@ setup(
     license='Apache-2.0',
     entry_points={
         'console_scripts': [
-            'arm_controller = warehouse_manipulation.arm_controller:main'
+            'arm_controller = warehouse_manipulation.arm_controller:main',
+            'tag_detector = warehouse_manipulation.tag_detector:main',
         ],
     },
 )

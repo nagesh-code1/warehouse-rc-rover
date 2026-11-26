@@ -89,6 +89,8 @@ def _setup(context):
         acts.append(TimerAction(period=8.0, actions=[
             Node(package="warehouse_manipulation", executable="arm_controller", name="arm_controller",
                  namespace=r, output="screen", parameters=[sim_time], remappings=tf_remap),
+            Node(package="warehouse_manipulation", executable="tag_detector", name="tag_detector",
+                 namespace=r, output="screen", parameters=[sim_time]),
             Node(package="warehouse_robot_agent", executable="robot_agent", name="robot_agent", namespace=r,
                  output="screen", parameters=[sim_time, agent_params], remappings=tf_remap)]))
     # 5b. moving-obstacle perception (one tracker per robot, fed by that robot's own LiDAR) ------------------------

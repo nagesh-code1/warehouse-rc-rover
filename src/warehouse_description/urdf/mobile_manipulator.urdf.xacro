@@ -5,7 +5,7 @@
     * 4 driven wheels (RC rover tyres), skid steering through the gz-sim DiffDrive system: every wheel is a real
       driven joint with ground friction, there are no frictionless casters
     * RC body shell, bumpers, wheel arches, head / tail lights
-    * front + rear 2D LiDAR in the bumpers, front camera, IMU
+    * front + rear 2D LiDAR in the bumpers, Raspberry Pi Camera 3 on the mast (AprilTag detection), IMU
     * arm mast on the deck: the 4-DOF arm (turret yaw, shoulder, elbow, wrist pitch) + 2-finger parallel gripper
       sits ABOVE the car; the turret turns +-183 deg so the arm serves the shelf in front and the basket behind
     * rear cargo basket: the arm sets the picked item down in the basket and lets go, the item rides loose in the
@@ -162,12 +162,27 @@
   </joint>
 
   <xacro:if value="$(arg use_camera)">
+    <!-- Raspberry Pi Camera Module 3 on a camera post at the front-left of the deck, 47 cm high (above the shelf edge),
+         turned 14 deg towards the centre line so it looks at the item in front of the gripper (AprilTag detection,
+         warehouse_manipulation/tag_detector). Keep in sync with warehouse_common.vision.CAMERA_*. -->
+    <link name="camera_post_link">
+      <inertial><origin xyz="0 0 0.13" rpy="0 0 0"/><mass value="0.05"/>
+        <inertia ixx="0.0003" iyy="0.0003" izz="0.000001" ixy="0" ixz="0" iyz="0"/></inertial>
+      <visual><origin xyz="0 0 0.13" rpy="0 0 0"/><geometry><box size="0.012 0.012 0.26"/></geometry>
+        <material name="dark"/></visual>
+    </link>
+    <joint name="camera_post_joint" type="fixed">
+      <parent link="base_link"/><child link="camera_post_link"/><origin xyz="0.17 0.14 0.20" rpy="0 0 0"/>
+    </joint>
     <link name="camera_link">
-      <inertial><mass value="0.05"/><inertia ixx="0.00001" iyy="0.00001" izz="0.00001" ixy="0" ixz="0" iyz="0"/></inertial>
-      <visual><geometry><box size="0.03 0.07 0.03"/></geometry><material name="dark"/></visual>
+      <inertial><mass value="0.004"/><inertia ixx="0.0000001" iyy="0.0000001" izz="0.0000001" ixy="0" ixz="0" iyz="0"/></inertial>
+      <visual name="pcb"><origin xyz="-0.004 0 0" rpy="0 0 0"/><geometry><box size="0.002 0.025 0.024"/></geometry>
+        <material name="pi_green"><color rgba="0.05 0.45 0.2 1"/></material></visual>
+      <visual name="lens"><origin xyz="0.0 0 0.002" rpy="0 ${pi/2} 0"/><geometry><cylinder radius="0.0055" length="0.006"/></geometry>
+        <material name="dark"/></visual>
     </link>
     <joint name="camera_joint" type="fixed">
-      <parent link="base_link"/><child link="camera_link"/><origin xyz="0.215 0 0.225" rpy="0 0.15 0"/>
+      <parent link="base_link"/><child link="camera_link"/><origin xyz="0.18 0.14 0.47" rpy="0 0.05 -0.25"/>
     </joint>
   </xacro:if>
 
@@ -444,12 +459,14 @@
       <sensor name="camera" type="camera">
         <topic>/model/${rn}/camera/image</topic>
         <gz_frame_id>camera_link</gz_frame_id>
-        <update_rate>5</update_rate>
+        <update_rate>10</update_rate>
         <always_on>true</always_on>
+        <!-- Pi Camera Module 3 (standard lens): 66 deg horizontal FOV; 640x480 mode for the detector -->
         <camera>
-          <horizontal_fov>1.2</horizontal_fov>
-          <image><width>320</width><height>240</height><format>R8G8B8</format></image>
+          <horizontal_fov>1.152</horizontal_fov>
+          <image><width>640</width><height>480</height><format>R8G8B8</format></image>
           <clip><near>0.05</near><far>10</far></clip>
+          <noise><type>gaussian</type><mean>0.0</mean><stddev>0.007</stddev></noise>
         </camera>
       </sensor>
     </gazebo>

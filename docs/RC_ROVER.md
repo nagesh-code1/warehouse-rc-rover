@@ -15,7 +15,7 @@ Geometry and IK: [`kinematics.py`](../src/warehouse_common/warehouse_common/kine
 |---|---|
 | Chassis | 0.50 × 0.30 m tub, deck at 0.20 m, RC body shell with skirts, hood, wheel arches, bumpers, head and tail lights. The collision box is 0.50 × 0.45 m (it covers the tyres), so the 0.34 m robot radius used by Nav2, safety and traffic is unchanged |
 | Drive | 4 driven wheels, r = 0.075 m, wheelbase 0.33 m, track 0.39 m. Skid steering through `gz-sim-diff-drive-system`, with 2 joints per side |
-| Sensors | front and rear 2D LiDAR in the bumpers, front camera, **IMU** (new, `/robotN/imu`), chassis contact sensor (collisions), **basket load sensor** (new, `/robotN/basket_contact`) |
+| Sensors | front and rear 2D LiDAR in the bumpers, **Raspberry Pi Camera 3 on a camera post with AprilTag detection** ([PI_CAMERA.md](PI_CAMERA.md)), **IMU** (new, `/robotN/imu`), chassis contact sensor (collisions), **basket load sensor** (new, `/robotN/basket_contact`) |
 | Arm | the same 4-DOF arm and 2-finger gripper, now on a 0.10 m mast, shoulder at z = 0.40 m. The turret turns ±3.2 rad (shelf in front, basket behind). The wrist range is ±2.5 rad. Joints are **PID** servos: an integral term clamped by `i_max` removes gravity sag |
 | Basket | 0.12 × 0.23 m on the rear deck (centre x = −0.18 m, floor at z = 0.21 m). Three 7 cm walls, guide rails that hold the item with 8 mm play sideways, and a low 12 mm front lip. A loose item can slide between the back wall and the lip (item centre −0.21 to −0.15 m), and across that whole range every arm joint stays at least 0.2 rad from its limit |
 
