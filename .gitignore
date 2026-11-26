@@ -1,0 +1,16 @@
+# colcon / ROS 2 build output
+build/
+install/
+log/
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+# dashboard
+dashboard/node_modules/
+# editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
