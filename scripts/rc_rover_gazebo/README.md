@@ -1,5 +1,3 @@
-# Gazebo tests of the RC rover (headless, one robot)
-
 Run inside Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic, after `colcon build` of the workspace:
 
     bash scripts/rc_rover_gazebo/drive_run.sh stow                 # skid-steer drive + item-in-basket test (flat test world)

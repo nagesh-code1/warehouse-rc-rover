@@ -1,5 +1,3 @@
-# Autonomous Warehouse – 3 mobile manipulators, ROS 2 Jazzy + Gazebo Harmonic + Nav2
-
 Three independent **4WD skid-steer RC rovers**, each with a mast-mounted 4-DOF arm, a parallel gripper and a rear cargo
 basket (the picked item rides loose in the basket, see [docs/RC_ROVER.md](docs/RC_ROVER.md)), fulfil randomly
 generated warehouse orders inside a simulated warehouse (shelves, narrow single-lane aisles, intersections,
@@ -31,8 +29,6 @@ coordinate them. A live web **dashboard** shows everything that happens, from re
 
 ---------------------------------------------------------------------------------------------------------------
 
-## 1. Install and run (inside your Ubuntu VM)
-
 ```bash
 # 1. copy the zip into the VM (shared folder, scp, drag & drop ...) and unpack it
 unzip warehouse_project.zip
@@ -63,8 +59,6 @@ localisation, ground truth) → only then starts order generation → prints the
 
 ---------------------------------------------------------------------------------------------------------------
 
-## 2. What you see
-
 **Gazebo**: a 9.1 m × 13 m warehouse – three double-sided shelf blocks, four 1.6 m wide single-lane aisles (each split
 into a south and a north managed traffic zone), a south cross-aisle of reserved corridor cells, three private robot bays
 between the packing tables, three packing stations,
@@ -87,8 +81,6 @@ Metrics are also written to **`~/warehouse_metrics/run_<timestamp>/`**: `metrics
 `events.csv`, `robots.csv` (flushed every 10 s, on *Export CSV*, on reset and on shutdown).
 
 ---------------------------------------------------------------------------------------------------------------
-
-## 3. Architecture
 
 ```
                         +---------------- web dashboard (React) ----------------+
@@ -117,8 +109,6 @@ Metrics are also written to **`~/warehouse_metrics/run_<timestamp>/`**: `metrics
         +------------------------------ gt poses, contacts, /clock ---------------^
 ```
 
-### Packages (`src/`)
-
 | Package | Content |
 |---|---|
 | `warehouse_robot_interfaces` | msgs (Order, RobotStatus, TrafficState, WarehouseEvent, MetricsSnapshot …), srvs (AssignOrder, RequestResources, ReleaseResources, SimCommand …), action PickPlace |
@@ -136,8 +126,6 @@ Metrics are also written to **`~/warehouse_metrics/run_<timestamp>/`**: `metrics
 | `warehouse_bringup` | `warehouse.launch.py`, `system_monitor` (start-up sequencer) |
 | `dashboard/` | React + Vite + Recharts source and prebuilt `dist/` |
 
-### Robot model
-
 **4WD skid-steer RC rover** 0.50 × 0.45 m: four driven wheels (Gazebo **DiffDrive** plugin with 2 joints per side, real
 tyre friction, effective track calibrated in Gazebo) · RC body shell · **IMU** · arm on a 10 cm **mast above the car** ·
 rear **cargo basket** with a contact **load sensor** ([docs/RC_ROVER.md](docs/RC_ROVER.md)) · 2D **LiDAR** (177 samples, 176°, 6 m, 10 Hz) at the nose and a second one at the rear (together 352°), both at chassis height so that they see shelves, walls
@@ -151,15 +139,11 @@ publisher, robot_state_publisher, per-robot TF tree (`/robotN/tf`), chassis **co
 > Everything is still driven through ROS 2 topics (`/robotN/cmd_vel`, `/robotN/arm/jointK/cmd_pos`, …) and real
 > physics – there is no animation-only movement.
 
-### Navigation (Nav2, multi-robot)
-
 One complete Nav2 stack per robot, namespaced (`/robot1/amcl`, `/robot1/controller_server`, …), separate TF trees,
 costmaps fed by the robot's own scan, **AMCL** localisation initialised at the bay, Navfn A* planner, Regulated Pure
 Pursuit controller, custom behaviour tree (clear costmaps → spin → wait, no blind back-up). A shared map server
 publishes the occupancy map generated from the same layout as the Gazebo world. Robots see each other through the
 LiDAR (the chassis is at LiDAR height). A velocity gate sits between Nav2 and the wheels.
-
-### Pick and place
 
 1. Nav2 drives to the pick pose (45 cm in front of the shelf edge) – coarse tolerance.
 2. **Fine alignment** (closed loop on the simulator pose, ≤ 2 cm / 2°) – the arm reach is only ~10 cm tolerant.
@@ -174,16 +158,12 @@ LiDAR (the chassis is at LiDAR height). A velocity gate sits between Nav2 and th
 
 Grasping is real contact physics (friction fingers on a 6 cm box / cylinder). Nothing is teleported or attached.
 
-### Robot state machine
-
 `IDLE → ASSIGNED → WAITING_FOR_AISLE → NAVIGATING_TO_SHELF → POSITIONING_FOR_PICKUP → PICKING → NAVIGATING_TO_PACKING →
 WAITING_FOR_PACKING → DROPPING → COMPLETED → IDLE`, plus `RECOVERING` and `FAULTED`. Transitions are validated against a
 table; an illegal transition is logged and puts the robot into FAULTED. A robot never starts a second order while one
 is active; orders arrive through a queue (depth 2) that is only consumed by one worker. Handled failures: navigation
 (agent-level recovery ladder: clear costmaps, wait, retry; then give the order back and go FAULTED for a cool-down),
 pick failure (3 attempts, re-queue, item restocked), delivery failure, revoked reservation, e-stop, reset.
-
-### Task allocation (`warehouse_common/scheduler.py`)
 
 `DeadlineAwareScheduler`: orders are planned in order of *slack* (deadline − now − best service time). For every eligible
 robot the estimated completion time is computed from its **projected end position and busy-until time** (current
@@ -193,8 +173,6 @@ its projection is updated for the following orders of the same round, robots tha
 skipped, otherwise the order stays queued. Orders are offered to one robot at a time and an order that a robot refused
 or failed is not offered to the same robot again. The algorithm sits behind a small `Scheduler` interface
 (`nearest_idle` is included as a baseline; add your own to `SCHEDULERS`).
-
-### Deadlock prevention (`reservation.py` + `traffic_manager`)
 
 Aisles are divided into **zones** (`A0-S … A3-N`), each with capacity 1; packing stations are resources too. The south
 cross-aisle is a corridor of seven reserved cells (`XS0 … XS6`): a robot reserves every cell of its route plus its
@@ -214,8 +192,6 @@ destination before it enters, and only ever stops in a pocket (aisle, station, p
 * a wait-for-graph cycle check runs on every tick as a belt-and-braces guard
 * **every** reservation, wait, release, prevention and recovery is a `WarehouseEvent` (log, CSV, dashboard)
 
-### ROS 2 interface cheat-sheet
-
 | Name | Type | Purpose |
 |---|---|---|
 | `/warehouse/orders` | `OrderList` | order book |
@@ -234,8 +210,6 @@ destination before it enters, and only ever stops in a pocket (aisle, station, p
 
 ---------------------------------------------------------------------------------------------------------------
 
-## 4. Metrics (official KPIs and more)
-
 1. **orders completed per minute** (sliding 5-minute window)  2. **late orders** (finished after the deadline or still open past it)
 3. **collisions** – real contact episodes of the chassis contact sensor with walls, shelves, obstacles or another robot
    (debounced per contact episode).  *Near misses* (two robots closer than 0.7 m) and *waits* are separate counters.
@@ -243,8 +217,6 @@ Also: average order completion time, per-robot utilisation / idle time / distanc
 pickup and delivery failures, deadlock-prevention events, recoveries. Everything comes from simulation events.
 
 ---------------------------------------------------------------------------------------------------------------
-
-## 5. Testing
 
 * `./scripts/run_tests.sh` – all offline tests: unit tests of every package, package manifests, robot model, world and map.
 * `python3 scripts/e2e_check.py --minutes 20 --report docs/e2e_report.md` – acceptance check against the running system
@@ -254,8 +226,6 @@ pickup and delivery failures, deadlock-prevention events, recoveries. Everything
 * **`docs/TEST_REPORT.md` states exactly what was run, what passed, what failed and what could not be tested.**
 
 ---------------------------------------------------------------------------------------------------------------
-
-## 6. Performance and tuning
 
 Gazebo physics + LiDAR rendering + three Nav2 stacks + ~12 Python nodes is demanding. If the real-time factor shown in the
 dashboard header is low:
@@ -268,8 +238,6 @@ dashboard header is low:
   Aim for a real-time factor of at least ~0.7 (header of the dashboard) before judging the manipulation.
 
 ---------------------------------------------------------------------------------------------------------------
-
-## 7. Troubleshooting
 
 | Symptom | Fix |
 |---|---|
@@ -289,8 +257,6 @@ reservations, stows the arms, teleports robots to their bays and items to their 
 the run. It is a *soft* reset (no world reload) so the clock keeps running and Nav2 is not disturbed.
 
 ---------------------------------------------------------------------------------------------------------------
-
-## 8. Known limitations (honest list)
 
 * **No MoveIt 2.** The arm is a 4-DOF planar arm with analytic IK and Cartesian interpolation – deterministic and
   testable. It has no collision-aware motion planning; waypoints were chosen so that every item and station is reachable.
@@ -315,9 +281,6 @@ the run. It is a *soft* reset (no world reload) so the clock keeps running and N
   upgraded system is unknown until you run it; `docs/TEST_REPORT.md` lists exactly what was and was not tested.
 * **Simulator positions are still used** by the robot agent and arm controller for alignment; see
   `docs/DOMAIN_2_MAPPING.md`.
-
-
-## Dashboard product ordering upgrade (November 2026)
 
 Launch `./demo.sh --fleet --rate 0` then open http://localhost:3000.
 The existing dashboard now includes a **Product ordering & dispatch** section above the map.
@@ -347,8 +310,6 @@ simulation if you don't want the initial demo orders. The launch configuration m
 initial orders on startup. The dashboard rebuilds automatically when its source is newer
 than the compiled dashboard. If Node/npm is not installed, run `cd dashboard && npm install
 && npm run build` once after installing Node.js.
-
-### Verification status
 
 The source changes have passed Python syntax compilation and the original
 `warehouse_common` test suite in the development environment. **A real ROS 2 Jazzy
